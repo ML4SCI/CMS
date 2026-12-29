@@ -261,12 +261,12 @@ class LorentzParT(nn.Module):
         B, N, F = x.shape  # (batch_size, max_num_particles, num_particle_features)
 
         # Ignore padding particles in query
-        padding_mask = (x[..., 3] == 0).float()  # (B, N)
+        padding_mask = x[..., 3] == 0  # (B, N), True where the slot is empty
 
-        # Set the masked indices to 0.0 so they are not ignored in MultiheadAttention()
+        # Clear the mask at the masked indices so they are not ignored in MultiheadAttention()
         if mask_idx is not None:
             batch_indices = torch.arange(x.size(0), device=x.device)
-            padding_mask[batch_indices, mask_idx] = 0.0
+            padding_mask[batch_indices, mask_idx] = False
 
         # Process particles to get interaction embeddings and multivectors (if applicable)
         x, U = self.processor(x)
