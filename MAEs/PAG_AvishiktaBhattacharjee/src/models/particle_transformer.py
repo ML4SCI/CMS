@@ -416,12 +416,12 @@ class ParticleTransformer(DenormalizeMixin, nn.Module):
         x_raw = self.denormalize(x) if self.norm_stats is not None else None
 
         # Ignore padding particles in query
-        padding_mask = (x[..., 3] == 0).float()  # (B, N)
+        padding_mask = x[..., 3] == 0  # (B, N), True where the slot is empty
 
-        # Set the masked indices to 0.0 so they are not ignored in MultiheadAttention()
+        # Clear the mask at the masked indices so they are not ignored in MultiheadAttention()
         if mask_idx is not None:
             batch_indices = torch.arange(x.size(0), device=x.device)
-            padding_mask[batch_indices, mask_idx] = 0.0
+            padding_mask[batch_indices, mask_idx] = False
 
         # Process particles to get interaction embeddings and the physical 4-momenta
         x, U, p4 = self.processor(x, x_raw)
